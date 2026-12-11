@@ -174,9 +174,14 @@ spring.servlet.multipart.max-request-size=50MB
 
 ### 3. **Panel Administrativo**
 - Subida de archivos
+- Publicación de archivos ZIP y aplicaciones Android APK para descarga
 - Publicación de enlaces
 - Gestión por semana
 - Mensajes dinámicos
+
+El panel acepta PDF, DOC, DOCX, TXT, PNG, JPG, JPEG, GIF, SVG, ZIP y APK. El
+límite de carga configurado es de 50 MB por solicitud; al seleccionar varios
+archivos, el tamaño total también debe estar dentro de ese límite.
 
 ### 4. **Evidencias**
 - 16 semanas preparadas

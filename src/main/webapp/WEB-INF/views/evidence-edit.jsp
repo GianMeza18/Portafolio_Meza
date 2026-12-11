@@ -41,7 +41,7 @@
                 </label>
                 <label class="field">
                     Nuevos archivos (opcional)
-                    <input type="file" name="files" multiple accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.gif,.svg,.zip">
+                    <input type="file" name="files" multiple accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.gif,.svg,.zip,.apk">
                     <small>Al seleccionar archivos, reemplazarán los archivos guardados en esta semana.</small>
                 </label>
                 <div class="edit-actions">

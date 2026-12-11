@@ -37,7 +37,13 @@ public class EvidenceStorageService {
             throw new IllegalArgumentException("Selecciona un archivo válido");
         }
         String safeName = safeName(file.getOriginalFilename());
+        if (!isSupported(safeName)) {
+            throw new IllegalArgumentException("Tipo de archivo no permitido. Usa PDF, DOC, DOCX, TXT, imágenes, ZIP o APK.");
+        }
         String contentType = file.getContentType() == null ? contentType(safeName) : file.getContentType();
+        String lowerName = safeName.toLowerCase(Locale.ROOT);
+        if (lowerName.endsWith(".zip")) contentType = "application/zip";
+        if (lowerName.endsWith(".apk")) contentType = "application/vnd.android.package-archive";
         String icon = iconOf(safeName, contentType);
         jdbcTemplate.update("INSERT INTO trabajos (semana_id, nombre_archivo, tipo_archivo, contenido, tamano_bytes, icono) VALUES (?, ?, ?, ?, ?, ?) "
                         + "ON DUPLICATE KEY UPDATE tipo_archivo = VALUES(tipo_archivo), contenido = VALUES(contenido), tamano_bytes = VALUES(tamano_bytes), icono = VALUES(icono)",
@@ -46,6 +52,16 @@ public class EvidenceStorageService {
     }
 
     public void replaceFiles(int week, MultipartFile[] files) throws IOException {
+        if (files != null) {
+            for (MultipartFile file : files) {
+                if (file != null && !file.isEmpty()) {
+                    String filename = file.getOriginalFilename();
+                    if (filename == null || !isSupported(safeName(filename))) {
+                        throw new IllegalArgumentException("Tipo de archivo no permitido. Usa PDF, DOC, DOCX, TXT, imágenes, ZIP o APK.");
+                    }
+                }
+            }
+        }
         jdbcTemplate.update("DELETE FROM trabajos WHERE semana_id = ?", week);
         if (files != null) {
             for (MultipartFile file : files) {
@@ -109,9 +125,11 @@ public class EvidenceStorageService {
 
     public String contentType(Path file) {
         try {
+            String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+            if (name.endsWith(".zip")) return "application/zip";
+            if (name.endsWith(".apk")) return "application/vnd.android.package-archive";
             String detected = Files.probeContentType(file);
             if (detected != null) return detected;
-            String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
             if (name.endsWith(".png")) return "image/png";
             if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "image/jpeg";
             if (name.endsWith(".gif")) return "image/gif";
@@ -141,6 +159,8 @@ public class EvidenceStorageService {
 
     private String typeOf(String name, String contentType) {
         name = name.toLowerCase(Locale.ROOT);
+        if (name.endsWith(".zip")) return "ZIP";
+        if (name.endsWith(".apk")) return "APK";
         if (name.endsWith(".png") || name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".gif") || name.endsWith(".svg")) return "Imagen";
         if (name.endsWith(".pdf")) return "PDF";
         if (name.endsWith(".doc") || name.endsWith(".docx")) return "Documento";
@@ -154,17 +174,29 @@ public class EvidenceStorageService {
             case "PDF" -> "bi-file-earmark-pdf";
             case "Documento" -> "bi-file-earmark-text";
             case "Hoja de cálculo" -> "bi-file-earmark-spreadsheet";
+            case "ZIP" -> "bi-file-earmark-zip";
+            case "APK" -> "bi-android";
             default -> "bi-file-earmark-arrow-down";
         };
     }
 
     private String contentType(String name) {
         String lowerName = name.toLowerCase(Locale.ROOT);
+        if (lowerName.endsWith(".zip")) return "application/zip";
+        if (lowerName.endsWith(".apk")) return "application/vnd.android.package-archive";
         if (lowerName.endsWith(".pdf")) return "application/pdf";
         if (lowerName.endsWith(".png")) return "image/png";
         if (lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg")) return "image/jpeg";
         if (lowerName.endsWith(".gif")) return "image/gif";
         if (lowerName.endsWith(".svg")) return "image/svg+xml";
         return "application/octet-stream";
+    }
+
+    private boolean isSupported(String name) {
+        String lowerName = name.toLowerCase(Locale.ROOT);
+        return lowerName.endsWith(".pdf") || lowerName.endsWith(".doc") || lowerName.endsWith(".docx")
+                || lowerName.endsWith(".txt") || lowerName.endsWith(".png") || lowerName.endsWith(".jpg")
+                || lowerName.endsWith(".jpeg") || lowerName.endsWith(".gif") || lowerName.endsWith(".svg")
+                || lowerName.endsWith(".zip") || lowerName.endsWith(".apk");
     }
 }

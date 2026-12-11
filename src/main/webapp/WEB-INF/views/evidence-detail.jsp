@@ -71,7 +71,7 @@
 
             if (docFile == null) {
                 for (Evidence.EvidenceFile file : evidence.files()) {
-                    if (!file.type().equals("Imagen")) {
+                    if (!file.type().equals("Imagen") && !file.type().equals("ZIP") && !file.type().equals("APK")) {
                         docFile = file;
                         break;
                     }
@@ -79,12 +79,18 @@
             }
 
             if (docFile == null) {
-                docFile = evidence.files().get(0);
+                for (Evidence.EvidenceFile file : evidence.files()) {
+                    if (!file.type().equals("ZIP") && !file.type().equals("APK")) {
+                        docFile = file;
+                        break;
+                    }
+                }
             }
 
-            String viewUrl = docFile.url().replace(
-                    "/evidencias/archivo/",
-                    "/evidencias/ver/");
+            if (docFile != null) {
+                String viewUrl = docFile.url().replace(
+                        "/evidencias/archivo/",
+                        "/evidencias/ver/");
     %>
 
     <a class="button-primary"
@@ -96,6 +102,7 @@
     </a>
 
     <%
+            }
         }
     %>
 </c:if>
@@ -143,9 +150,11 @@
                                     <small>${currentFile.type()}</small>
                                 </div>
                                 <div class="file-actions">
-                                    <a class="mini-action" href="${viewUrl}" target="_blank" rel="noopener" title="Ver archivo">
-                                        <i class="bi bi-eye"></i> Ver
-                                    </a>
+                                    <c:if test="${currentFile.type() != 'ZIP' and currentFile.type() != 'APK'}">
+                                        <a class="mini-action" href="${viewUrl}" target="_blank" rel="noopener" title="Ver archivo">
+                                            <i class="bi bi-eye"></i> Ver
+                                        </a>
+                                    </c:if>
                                     <a class="mini-action" href="${downloadUrl}" rel="noopener" title="Descargar archivo">
                                         <i class="bi bi-download"></i> Descargar
                                     </a>

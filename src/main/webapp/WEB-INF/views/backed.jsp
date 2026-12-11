@@ -87,10 +87,10 @@ Selecciona la semana y carga uno o varios archivos para publicar la evidencia.
     type="file" 
     name="files" 
     multiple
-    accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.gif,.svg,.zip"
+    accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.gif,.svg,.zip,.apk"
     required>
                         <small>
-Puedes seleccionar varios archivos: PDF, DOC, DOCX, TXT, PNG, JPG, JPEG, SVG, GIF, ZIP
+Puedes seleccionar varios archivos: PDF, DOC, DOCX, TXT, PNG, JPG, JPEG, SVG, GIF, ZIP y APK
 </small>
                     </label>
                     
