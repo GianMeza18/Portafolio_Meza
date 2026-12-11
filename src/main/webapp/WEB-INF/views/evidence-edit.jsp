@@ -27,7 +27,7 @@
     <div class="container">
         <div class="section-label">${evidence.weekLabel()}</div>
         <h1>Actualizar trabajo.</h1>
-        <p class="backed-intro">Cambia los datos de la semana. Si seleccionas archivos nuevos, reemplazarán los archivos almacenados actualmente.</p>
+        <p class="backed-intro">Cambia los datos de la semana o agrega archivos. Los trabajos existentes se conservan.</p>
 
         <section class="upload-panel edit-panel">
             <form method="post" action="${pageContext.request.contextPath}/backed/actualizar/${evidence.week()}" enctype="multipart/form-data" class="auth-form">
@@ -40,9 +40,9 @@
                     <textarea name="description" placeholder="Describe brevemente este trabajo">${evidence.description()}</textarea>
                 </label>
                 <label class="field">
-                    Nuevos archivos (opcional)
+                    Archivos adicionales (opcional)
                     <input type="file" name="files" multiple accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.gif,.svg,.zip,.apk">
-                    <small>Al seleccionar archivos, reemplazarán los archivos guardados en esta semana.</small>
+                    <small>Los archivos existentes se conservan. Si subes un archivo con el mismo nombre, se actualizará esa versión.</small>
                 </label>
                 <div class="edit-actions">
                     <button class="button-primary" type="submit"><i class="bi bi-save"></i> Guardar cambios</button>

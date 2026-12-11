@@ -109,7 +109,7 @@ public ResponseEntity<Resource> viewFile(
         try {
             storage.saveDetails(week, title, description);
             if (files != null && java.util.Arrays.stream(files).anyMatch(file -> file != null && !file.isEmpty())) {
-                storage.replaceFiles(week, files);
+                storage.saveFiles(week, files);
             }
             redirect.addFlashAttribute("message", "Semana " + String.format("%02d", week) + " actualizada correctamente.");
             return "redirect:/backed/actualizar/" + week;

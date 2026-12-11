@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,11 +52,23 @@ class EvidenceStorageServiceTest {
     }
 
     @Test
-    void rejectsUnsupportedFilesBeforeReplacingStoredFiles() {
+    void rejectsUnsupportedFilesBeforeSavingAnyFiles() {
         MockMultipartFile file = new MockMultipartFile("files", "script.jsp", "text/html", new byte[] {1});
 
-        assertThrows(IllegalArgumentException.class, () -> storage.replaceFiles(3, new MockMultipartFile[] {file}));
+        assertThrows(IllegalArgumentException.class, () -> storage.saveFiles(3, new MockMultipartFile[] {file}));
 
         verifyNoInteractions(jdbcTemplate);
+    }
+
+    @Test
+    void addsFilesWithoutDeletingExistingWorks() throws Exception {
+        MockMultipartFile file = new MockMultipartFile("files", "new-work.zip", "application/zip", new byte[] {1});
+
+        storage.saveFiles(3, new MockMultipartFile[] {file});
+
+        ArgumentCaptor<Object[]> values = ArgumentCaptor.forClass(Object[].class);
+        verify(jdbcTemplate).update(contains("INSERT INTO trabajos"), values.capture());
+        assertEquals("new-work.zip", values.getValue()[1]);
+        verifyNoMoreInteractions(jdbcTemplate);
     }
 }

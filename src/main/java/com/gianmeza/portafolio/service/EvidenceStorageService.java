@@ -51,7 +51,7 @@ public class EvidenceStorageService {
         return new Evidence.EvidenceFile(safeName, typeOf(safeName, contentType), "/evidencias/archivo/" + week + "/" + safeName, icon, false);
     }
 
-    public void replaceFiles(int week, MultipartFile[] files) throws IOException {
+    public void saveFiles(int week, MultipartFile[] files) throws IOException {
         if (files != null) {
             for (MultipartFile file : files) {
                 if (file != null && !file.isEmpty()) {
@@ -62,7 +62,6 @@ public class EvidenceStorageService {
                 }
             }
         }
-        jdbcTemplate.update("DELETE FROM trabajos WHERE semana_id = ?", week);
         if (files != null) {
             for (MultipartFile file : files) {
                 if (file != null && !file.isEmpty()) saveFile(week, file);
